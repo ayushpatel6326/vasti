@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="gu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>વસ્તી ગણતરી 2027</title>
+<style>
+:root{--b:#1b3a8c;--o:#f07c12;--bg:#eef2f9;--c:#fff;--t:#172033;--l:#c9d2e6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 "Noto Sans Gujarati",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--b);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+header b{font-size:19px}header div{font-size:13px}
+main{max-width:640px;margin:auto;padding:12px}
+button,.btn{font:inherit;border:1px solid var(--b);background:var(--c);color:var(--b);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.p{background:var(--b);color:#fff}.d{border-color:#b3261e;color:#b3261e}
+input,select{font:inherit;width:100%;padding:10px;border:1px solid var(--l);border-radius:8px;background:#fff;color:var(--t);min-height:44px}
+label{display:block;font-size:14px;margin:8px 0 3px}
+.card,details{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:12px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.g{flex:1;min-width:0}
+summary{font-weight:700;color:var(--b);cursor:pointer;min-height:32px}
+.q{border-top:1px solid var(--l);padding:12px 0}.n{background:var(--o);color:#fff;border-radius:5px;padding:0 7px;margin-right:6px}
+.chip{padding:8px 12px;border-color:var(--l);color:var(--t)}.chip.on{background:var(--b);color:#fff;border-color:var(--b)}
+.ov{position:fixed;inset:0;z-index:9;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.ov .card{width:100%;max-width:360px}
+.acts{margin-top:8px}.acts button{flex:1 1 40%}.card{overflow-wrap:anywhere}
+footer{text-align:center;font-size:13px;padding:0 16px 90px}
+.warn{background:#fff3d6;border:1px solid var(--o);border-radius:8px;padding:10px;font-size:14px}
+#bar{position:fixed;bottom:0;left:0;right:0;background:var(--c);border-top:1px solid var(--l);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
+#bar button{flex:1;max-width:210px}
+#print{display:none}
+@media print{
+@page{size:A4;margin:6mm}
+body{background:#fff;color:#000}header,main,#bar,footer{display:none}#print{display:block}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg{break-after:page;font-size:8.6pt;line-height:1.3}.pg:last-child{break-after:auto}
+.ph{background:var(--b);color:#fff;padding:5px 10px;border-radius:6px;display:flex;justify-content:space-between}.ph b{font-size:15pt}
+.note{border:1px solid var(--o);background:#fff3d6;padding:3px 8px;margin:4px 0;border-radius:4px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sh{background:#dce7fa;color:var(--b);font-weight:700;padding:1px 6px;margin-top:3px}
+.pq{border-bottom:1px solid #ddd;padding:2px 0;break-inside:avoid}
+u{text-decoration:none;border-bottom:1px solid #555;display:inline-block;min-width:45px;padding:0 3px;font-weight:700}
+.o{white-space:nowrap;margin-right:6px;display:inline-block}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.sg div{border:1px solid #555;height:40px;padding:24px 6px 0}
+}
+</style></head><body>
+<header><b>વસ્તી ગણતરી 2027</b><div id="stat"></div><div>Developed by Ayush Patel</div></header>
+<main id="app"></main>
+<footer>Developed by Ayush Patel</footer>
+<div id="bar"></div>
+<div id="print"></div>
+<script>
+// Question: [number, label, ...parts]. Part: "c|prefix|options" one choice, "m|.." many, "t|label" text, "n|label" number, "d|label" date
+const S=[
+["1. મૂળ વિગત",[
+[1,"નામ","t|નામ-પિતા/પતિ-અટક"],
+[2,"મુખ્ય માણસ સાથે સંબંધ","c||પોતે,પતિ/પત્ની,દીકરો/દીકરી,વહુ/જમાઈ,પૌત્ર/પૌત્રી,મા/બાપ,ભાઈ/બહેન,બીજા સગાં,સગાં નથી"],
+[3,"જાતિ (લિંગ)","c||પુરુષ,સ્ત્રી,ટ્રાન્સજેન્ડર"],
+[4,"જન્મ તારીખ","d|તારીખ","n|અથવા ઉંમર"],
+[5,"વૈવાહિક સ્થિતિ","c||કુંવારા,પરણેલા,વિધુર/વિધવા,જુદા રહે,છૂટાછેડા"],
+[6,"લગ્ન વખતે ઉંમર","n|(કુંવારા હોય તો ખાલી)"],
+[7,"પતિ/પત્નીનું નામ","t|નામ","n|ઘરમાં હોય તો ક્રમ"],
+[8,"નાગરિક","c||ભારતીય,બીજો દેશ","t|દેશ"],
+[9,"ધર્મ","c||હિન્દુ,મુસ્લિમ,ખ્રિસ્તી,શીખ,બૌદ્ધ,જૈન,બીજો","t|બીજો ધર્મ"],
+[10,"જ્ઞાતિ","c||SC,ST,બીજી જ્ઞાતિ,કહેવી નથી,જ્ઞાતિ નથી","t|જ્ઞાતિનું નામ"]]],
+["2. મા-બાપ",[11,12].map(n=>[n,n==11?"પિતા":"માતા","c||આ ઘરમાં છે,ઘરમાં નથી","n|ક્રમ","t|નહીં તો: નામ","t|જન્મ તારીખ/વર્ષ","t|જન્મ ગામ/જિલ્લો","t|ધર્મ"])],
+["3. તબિયત, ભાષા, ભણતર",[
+[13,"દિવ્યાંગતા","c||ના,હા","m||જોવામાં,સાંભળવામાં,બોલવામાં,હલનચલનમાં,મંદ બુદ્ધિ,માનસિક,બીજી","t|વિગત"],
+[14,"માતૃભાષા","t|માતૃભાષા","t|બીજી ભાષા 1)","t|2)"],
+[15,"વાંચતાં-લખતાં આવડે?","c||હા,ના","c|મોબાઇલ/ઇન્ટરનેટ વાપરતાં આવડે?|હા,ના"],
+[16,"હાલ ભણે છે?","c||હા,ના પહેલાં ભણતા,ક્યારેય ભણ્યા નથી","c|હા તો:|શાળા,કોલેજ,ITI/બીજી"],
+[17,"ક્યાં સુધી ભણ્યા?","c||આંગણવાડી,ધોરણ,ITI/ડિપ્લોમા,સ્નાતક,અનુસ્નાતક,PhD","n|ધોરણ","c|ધો. 11 પછી વિષય:|આર્ટ્સ,કોમર્સ,સાયન્સ,બીજો","t|બીજો વિષય"]]],
+["4. કામ-ધંધો",[
+[18,"છેલ્લા 1 વર્ષમાં કામ","c||6 મહિના કે વધુ,3-6 મહિના,3 મહિનાથી ઓછું,કામ નથી કર્યું"],
+[19,"કામનો પ્રકાર","c||ખેડૂત,ખેતમજૂર,ઘરઉદ્યોગ,નોકરી/ધંધો/બીજું"],
+[20,"શું કામ કરો છો?","t|કામ"],
+[21,"કયા ધંધા/ઉદ્યોગમાં?","t|ધંધો/ઉદ્યોગ"],
+[22,"કામમાં તમે","c||માલિક,જાતે એકલા,નોકરી/મજૂરી,ઘરના ધંધામાં મદદ"],
+[23,"બાકીનો સમય (ઓછું કામ કે કામ ન હોય તો)","c||વિદ્યાર્થી,ઘરકામ,બાળક/વડીલ,પેન્શન,ભાડાની આવક,બીજું"],
+[24,"કામ જોઈએ છે?","c||હા પૂરો સમય,હા થોડો સમય,ના"],
+[25,"કામની જગ્યા","n|કિમી","n|મિનિટ","c||ચાલીને,સાયકલ,બાઇક,રિક્ષા,બસ,કાર,ટ્રેન,બીજું,ઘરે જ"]]],
+["5. જન્મ અને રહેઠાણ",[
+[26,"જન્મ","c||આ જ ગામ/શહેરમાં,બીજે","t|ગામ/જિલ્લો/રાજ્ય"],
+[27,"પહેલાં ક્યાં રહેતા? (અહીં જ હોય તો ખાલી)","t|સ્થળ","c||ગામડું,શહેર"],
+[28,"અહીં આવવાનું કારણ","c||નોકરી,ધંધો,ભણવા,લગ્ન,કુટુંબ સાથે,જન્મ પછી,આફત,બીજું"],
+[29,"અહીં કેટલાં વર્ષથી?","n|વર્ષ"],
+[30,"કાયમી સરનામું","c||આ જ ઘર,મુખ્ય માણસ જેવું,બીજું","t|સરનામું"]]],
+["6. માત્ર પરણેલી / વિધવા / છૂટાછેડા લીધેલી સ્ત્રી માટે",[
+[31,"હાલ જીવતાં બાળકો","n|દીકરી","n|દીકરા"],
+[32,"કુલ જીવતાં જન્મેલાં બાળકો","n|દીકરી","n|દીકરા"],
+[33,"છેલ્લા 1 વર્ષમાં જન્મ (હાલ પરણેલી)","n|દીકરી","n|દીકરા"]]],
+["7. રસી, બેંક, ઓળખપત્ર",[
+[34,"કોરોના રસી લીધી?","c||હા,ના","t|ક્યાં (રાજ્ય/જિલ્લો)"],
+[35,"બેંક ખાતાં કેટલાં?","n|(ન હોય તો 0)"],
+...[[36,"મોબાઇલ"],[37,"આધાર"],[38,"ચૂંટણી કાર્ડ"],[39,"પાસપોર્ટ"]].map(a=>[...a,"c||હા,ના","t|નંબર"]),
+[40,"ડ્રાઇવિંગ લાઇસન્સ","c||હા,ના"]]]];
+const HF=[["no","ઘર નંબર"],["village","ગામ/શહેર"],["ward","વોર્ડ"],["house","મકાન નં."],["society","સોસાયટી/શેરી"],["head","ઘરના મુખ્ય માણસનું નામ"]];
+const KEY="vasti2027",$=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let db={homes:[]},ok=true,h=null,m=null,find="";
+try{const r=localStorage.getItem(KEY);if(r)db=JSON.parse(r)}catch(e){ok=false}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function norm(){db.trash=db.trash||[];db.homes.forEach(x=>x.id=x.id||uid())}
+norm();
+let flt="";
+const dup=x=>db.homes.some(y=>y!==x&&String(y.no).trim()===String(x.no).trim());
+const bad=x=>!x.members.length||x.members.some(a=>problems(a).length);
+// Two copies: localStorage and IndexedDB. The newer one wins on open.
+let idb=null,idbOk=false;
+const put=()=>{if(!idb)return;try{const t=idb.transaction("s","readwrite");t.objectStore("s").put(JSON.stringify(db),KEY);t.onabort=()=>{idbOk=false;if(!ok)fail()}}catch(e){idbOk=false}};
+// In-page popup: some viewers block confirm/prompt/alert
+function ask(msg,type){return new Promise(res=>{const d=document.createElement("div");d.className="ov";
+d.innerHTML=`<div class="card" role="dialog" aria-modal="true"><p>${esc(msg)}</p>${type==="input"?'<input autocomplete="off">':""}<div class="row">${type==="info"?"":'<button type="button" class="g" data-n>ના</button>'}<button type="button" class="p g" data-y>${type==="info"?"બરાબર":"હા"}</button></div></div>`;
+d.onclick=e=>{e.stopPropagation();const t=e.target;if(!t.matches("[data-y],[data-n]"))return;const y=t.matches("[data-y]"),i=d.querySelector("input");d.remove();res(i?(y?i.value:null):y)};
+document.body.append(d);(d.querySelector("input")||d.querySelector("[data-y]")).focus()})}
+const fail=()=>ask("Save નથી થયું! હમણાં જ Backup લો.","info");
+function save(){db.saved=Date.now();if(ok){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){ok=false}}put();if(!ok&&!idbOk)fail()}
+function start(){let done=false;
+const go=()=>{if(done)return;done=true;db.opens=(db.opens||0)+1;save();render();
+try{navigator.storage.persist().catch(()=>{})}catch(e){}};
+try{const q=indexedDB.open(KEY,1);q.onupgradeneeded=()=>q.result.createObjectStore("s");q.onerror=go;
+q.onsuccess=()=>{if(done)return;idb=q.result;idbOk=true;const g=idb.transaction("s").objectStore("s").get(KEY);g.onerror=go;
+g.onsuccess=()=>{try{const d=JSON.parse(g.result);if((d.saved||0)>(db.saved||0)){db=d;norm()}}catch(e){}go()}};
+setTimeout(go,3000)}catch(e){go()}}
+const people=()=>db.homes.reduce((a,x)=>a+x.members.length,0);
+const age=d=>{if(!d)return"";const b=new Date(d),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a>=0?a:""};
+const name=(x,i)=>x.q1_0||"સભ્ય "+(i+1);
+const woman=x=>x.q3_0==="સ્ત્રી"&&x.q5_0!=="કુંવારા";
+function problems(x){const p=[],num=v=>String(v||"").replace(/[\s-]/g,"");
+if(!x.q1_0)p.push("નામ બાકી");if(!x.q3_0)p.push("લિંગ બાકી");if(!x.q4_0&&!x.q4_1)p.push("ઉંમર બાકી");
+if(x.q36_1&&!/^(\+91)?\d{10}$/.test(num(x.q36_1)))p.push("મોબાઇલ 10 આંકડા નથી");
+if(x.q37_1&&!/^\d{12}$/.test(num(x.q37_1)))p.push("આધાર 12 આંકડા નથી");return p}
+const btn=(a,t,c="",i="")=>`<button type="button" class="${c}" data-a="${a}" data-i="${i}">${t}</button>`;
+function render(){
+const all=db.homes.flatMap(x=>x.members),g=v=>all.filter(a=>a.q3_0===v).length;
+$("#stat").textContent=`ઘર: ${db.homes.length} | સભ્યો: ${all.length} | પુરુષ: ${g("પુરુષ")} | સ્ત્રી: ${g("સ્ત્રી")}`;
+const app=$("#app");let bar="";
+if(!h){
+app.innerHTML=(!ok&&!idbOk?`<p class="warn">⚠ Data save નહીં થાય. ફાઇલ Chrome માં ખોલો.</p>`:db.opens>1?`<p><small>✓ Data આ phone માં સચવાયેલો મળ્યો</small></p>`:`<p class="warn">પહેલી વાર: એક test ઘર બનાવો, Chrome પૂરું બંધ કરો અને ફાઇલ ફરી ખોલો. “Data સચવાયેલો મળ્યો” દેખાય પછી જ કામ શરૂ કરો.</p>`)+
+`<input id="find" placeholder="ઘર નંબર / નામ / સોસાયટી શોધો" value="${esc(find)}"><select id="flt" style="margin-top:8px">${[["","બધાં ઘર"],["bad","અધૂરાં ઘર"],["dup","ડબલ ઘર નંબર"],["empty","સભ્ય વગરનાં ઘર"]].map(([v,t])=>`<option value="${v}" ${flt===v?"selected":""}>${t}</option>`).join("")}</select><div id="list"></div>
+<details><summary>Print, Backup અને Excel</summary>
+<div class="row"><label class="g">ઘર નં. થી<input id="from" inputmode="numeric"></label><label class="g">સુધી<input id="to" inputmode="numeric"></label></div>
+<div class="row">${btn("pall","બધા / પસંદ ઘર Print (PDF)","p")}${btn("blank","કોરું ફોર્મ Print")}${btn("backup","Backup download")}${btn("csv","Excel (CSV)")}</div>
+<p><small>છેલ્લું backup: ${db.backedUp||"હજુ લીધું નથી"}</small></p><label>Backup પાછું લાવો<input type="file" id="imp" accept=".json"></label></details>
+<details><summary>કાઢેલો data (${db.trash.length})</summary>${db.trash.map((t,i)=>`<div class="card"><div>${t.home?`ઘર ${esc(t.home.no)}: ${esc(t.home.head)} (સભ્યો ${t.home.members.length})`:`સભ્ય: ${esc(t.member.q1_0||"નામ બાકી")} (ઘર ${esc(t.no)})`}</div><div class="row acts">${btn("restore","પાછું લાવો","",i)}${btn("purge","કાયમ કાઢો","d",i)}</div></div>`).join("")||"<p>કંઈ નથી.</p>"}</details>
+<details><summary>બધો data કાયમ કાઢો</summary><p class="warn">પહેલાં Backup લો. આ પછી data પાછો નહીં આવે.</p>${btn("wipe","બધો data કાઢો","d")}</details>`;
+list();bar=btn("addh","+ નવું ઘર","p")}
+else if(m===null){
+app.innerHTML=`<div class="card">${HF.map(([k,l])=>`<label>${l}<input data-h="${k}" value="${esc(h[k])}"></label>`).join("")}</div>
+${dup(h)?`<p class="warn">⚠ આ ઘર નંબર બીજા ઘરને પણ આપેલો છે.</p>`:""}<b>ઘરમાં કુલ સભ્યો: ${h.members.length}</b>
+${h.members.map((x,i)=>{const p=problems(x);return`<div class="card"><div><b>${i+1}. ${esc(name(x,i))}</b><br><small>${esc([x.q2_0,x.q3_0,x.q4_1].filter(Boolean).join(", "))}<br>${p.length?"⚠ "+p.join(", "):"✓ મુખ્ય વિગત ભરેલી"}</small></div><div class="row acts">${btn("edit","ખોલો","p",i)}${i?btn("up","↑ ઉપર","",i):""}${btn("move","બીજા ઘરમાં","",i)}${btn("delm","કાઢો","d",i)}</div></div>`}).join("")}
+<div class="row">${btn("ph","આ ઘર Print (PDF)")}${btn("delh","ઘર કાઢો","d")}</div>`;
+bar=btn("home","← બધાં ઘર")+btn("addm","+ સભ્ય ઉમેરો","p")}
+else{
+const x=h.members[m];
+app.innerHTML=`<b>ઘર ${esc(h.no)}, સભ્ય ${m+1}</b><div id="warn"></div>`+S.map(([t,qs],s)=>`<details data-s="${s}" ${s?"":"open"} ${s==5&&!woman(x)?"hidden":""}><summary>${t}</summary>${qs.map(q=>field(q,x)).join("")}</details>`).join("")+
+`<div class="row">${btn("pm","આ સભ્ય Print")}${btn("delm","સભ્ય કાઢો","d")}</div>`;
+warn();bar=btn("back","✓ થઈ ગયું")+btn("addm","+ આગળનો સભ્ય","p")}
+$("#bar").innerHTML=bar}
+function list(){const f=find.toLowerCase(),test={bad,dup,empty:x=>!x.members.length}[flt];
+$("#list").innerHTML=db.homes.map((x,i)=>[x,i]).filter(([x])=>(!test||test(x))&&(!f||[x.no,x.head,x.society,x.house,...x.members.map(a=>a.q1_0)].join(" ").toLowerCase().includes(f)))
+.sort((a,b)=>String(a[0].no).localeCompare(String(b[0].no),undefined,{numeric:true}))
+.map(([x,i])=>`<div class="card"><b>ઘર ${esc(x.no)}: ${esc(x.head||"નામ બાકી")}</b><br><small>${x.society?esc(x.society)+" | ":""}સભ્યો ${x.members.length} | ${bad(x)?"⚠ અધૂરું":"✓ મુખ્ય વિગત ભરેલી"}${dup(x)?" | ⚠ ડબલ નંબર":""}</small><div class="row">${btn("open","ખોલો","p g",i)}${btn("delh","કાઢો","d",i)}</div></div>`).join("")||`<p>${f||flt?"કોઈ ઘર મળ્યું નથી.":"નીચે “+ નવું ઘર” દબાવીને શરૂ કરો."}</p>`}
+function field([n,l,...parts],x){return`<div class="q"><span class="n">${n}</span><b>${l}</b>`+parts.map((p,j)=>{const[type,pre,opts]=p.split("|"),k=`q${n}_${j}`,v=x[k];
+if(type=="c"||type=="m")return`${pre?`<label>${pre}</label>`:""}<div class="row" style="margin-top:6px">${opts.split(",").map(o=>`<button type="button" class="chip ${(type=="m"?(v||[]).includes(o):v===o)?"on":""}" data-k="${k}" data-v="${o}" data-m="${type=="m"?1:""}">${o}</button>`).join("")}</div>`;
+return`<label>${pre}<input data-k="${k}" type="${type=="d"?"date":"text"}" ${type=="n"?'inputmode="decimal"':""} value="${esc(v)}"></label>`}).join("")+"</div>"}
+function warn(){const p=problems(h.members[m]);$("#warn").innerHTML=p.length?`<p class="warn">⚠ ${p.join(", ")}</p>`:""}
+function addMember(){const f=h.members[0],x={};
+if(f){for(const k of["q8_0","q9_0","q10_0","q10_1","q14_0"])if(f[k])x[k]=f[k]}else{x.q2_0="પોતે";x.q1_0=h.head||""}
+h.members.push(x);m=h.members.length-1;save();render();scrollTo(0,0)}
+// Print: same two-column layout as the paper form
+function page(home,x,i){
+const sec=s=>`<div class="sh">${S[s][0]}</div>`+S[s][1].map(([n,l,...parts])=>`<div class="pq"><b>${n}. ${l}:</b> `+parts.map((p,j)=>{const[type,pre,opts]=p.split("|"),v=(s==5&&x.q3_0&&!woman(x))?"":x[`q${n}_${j}`];
+if(type=="c"||type=="m")return(pre?pre+" ":"")+opts.split(",").map(o=>`<span class="o">${(type=="m"?(v||[]).includes(o):v===o)?"☑":"☐"} ${o}</span>`).join("");
+return`${pre} <u>${esc(type=="d"&&v?v.split("-").reverse().join("/"):v)}</u> `}).join(" ")+"</div>").join("");
+return`<div class="pg"><div class="ph"><div><b>વસ્તી ગણતરી 2027</b><br>સભ્યનું ફોર્મ (એક વ્યક્તિ – એક પાનું)</div><div>ઘર નંબર <b>${esc(home.no)}</b><br>સભ્ય ક્રમ <b>${i}</b></div></div>
+<div>${HF.slice(1).map(([k,l])=>`${l} <u>${esc(home[k])}</u>`).join(" ")} ઘરમાં કુલ સભ્યો <u>${home.members?home.members.length:""}</u></div>
+<div class="note">✍ <b>કેવી રીતે ભરવું:</b> ઘરના દરેક સભ્ય (બાળકો-વડીલો પણ) માટે અલગ પાનું ભરો. પહેલું પાનું મુખ્ય માણસનું. સાચા જવાબ પર ✓ કરો. જે લાગુ ન પડે કે ખબર ન હોય તે ખાલી રાખો.</div>
+<div class="cols"><div>${[0,1,2].map(sec).join("")}</div><div>${[3,4,5,6].map(sec).join("")}</div></div>
+<div class="sg"><div>જવાબ આપનારની સહી / અંગૂઠો અને તારીખ</div><div>ગણતરી કરનારની સહી</div></div></div>`}
+function print_(html){if(!html)return ask("Print કરવા કોઈ સભ્ય નથી.","info");$("#print").innerHTML=html;setTimeout(()=>window.print(),300)}
+const homePages=x=>x.members.map((a,i)=>page(x,a,i+1)).join("");
+function download(n,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const today=()=>new Date().toISOString().slice(0,10);
+function csv(){const cols=[];S.forEach(([,qs])=>qs.forEach(([n,l,...p])=>p.forEach((s,j)=>cols.push([`q${n}_${j}`,`${n}. ${l} ${s.split("|")[1]}`]))));
+const cell=v=>{v=String(Array.isArray(v)?v.join("; "):v??"");if(/^[=+\-@]/.test(v)||/^\d{11,}$/.test(v))v="'"+v;return`"${v.replace(/"/g,'""')}"`};
+const rows=[[...HF.map(a=>a[1]),"સભ્ય ક્રમ",...cols.map(a=>a[1])]];
+db.homes.forEach(x=>x.members.forEach((a,i)=>rows.push([...HF.map(f=>x[f[0]]),i+1,...cols.map(c=>a[c[0]])])));
+download(`vasti-${today()}.csv`,"\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n"),"text/csv")}
+const A={
+addh(){const last=db.homes.at(-1),no=Math.max(0,...db.homes.map(x=>parseInt(x.no)||0))+1;
+h={id:uid(),no:String(no),village:last?.village||"",ward:last?.ward||"",house:"",society:last?.society||"",head:"",members:[]};db.homes.push(h);save()},
+open(i){h=db.homes[i]},home(){h=m=null},back(){m=null},addm(){addMember();return 1},edit(i){m=+i},
+async delh(i){const x=h||db.homes[i];if(!await ask(`ઘર ${x.no} (સભ્યો ${x.members.length}) કાઢવું છે? "કાઢેલો data" માંથી પાછું લાવી શકાશે.`))return 1;
+db.trash.unshift({home:x});db.homes.splice(db.homes.indexOf(x),1);h=m=null;save()},
+async delm(i){const k=m??+i;if(!await ask(`${name(h.members[k],k)} ને કાઢવા છે?`))return 1;
+db.trash.unshift({member:h.members[k],id:h.id,no:h.no});h.members.splice(k,1);m=null;save()},
+async wipe(){if(await ask("બધો data કાઢવા DELETE લખો","input")!=="DELETE")return 1;db={homes:[],trash:[],opens:db.opens};find=flt="";save()},
+restore(i){const t=db.trash[i];if(t.home)db.homes.push(t.home);else{const x=db.homes.find(y=>y.id===t.id);if(!x){ask("પહેલાં આ સભ્યનું ઘર પાછું લાવો.","info");return 1}x.members.push(t.member)}db.trash.splice(i,1);save()},
+async purge(i){if(!await ask("કાયમ કાઢવું છે? પછી પાછું નહીં આવે."))return 1;db.trash.splice(i,1);save()},
+up(i){const a=h.members;i=+i;[a[i-1],a[i]]=[a[i],a[i-1]];save()},
+async move(i){const no=await ask("કયા ઘર નંબરમાં ખસેડવા છે?","input");if(no===null)return 1;
+const to=db.homes.filter(x=>x!==h&&String(x.no).trim()===no.trim());
+if(to.length!==1){ask(to.length?"આ નંબરનાં એકથી વધુ ઘર છે. પહેલાં નંબર સુધારો.":"આ નંબરનું બીજું ઘર નથી.","info");return 1}
+to[0].members.push(...h.members.splice(+i,1));save()},
+pm(){print_(page(h,h.members[m],m+1));return 1},ph(){print_(homePages(h));return 1},
+pall(){const a=parseInt($("#from").value)||0,b=parseInt($("#to").value)||Infinity;
+print_(db.homes.filter(x=>{const n=parseInt(x.no)||0;return n>=a&&n<=b}).map(homePages).join(""));return 1},
+blank(){print_(page({},{},""));return 1},
+backup(){db.backedUp=today();save();download(`vasti-backup-${today()}.json`,JSON.stringify(db),"application/json");render()},
+csv(){csv();return 1}};
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+if(t.dataset.a){Promise.resolve(A[t.dataset.a](t.dataset.i)).then(stay=>{if(!stay){render();scrollTo(0,0)}});return}
+const{k,v}=t.dataset,x=h.members[m];
+if(t.dataset.m){const s=new Set(x[k]);s.has(v)?s.delete(v):s.add(v);x[k]=[...s];t.classList.toggle("on")}
+else{x[k]=x[k]===v?"":v;[...t.parentNode.children].forEach(c=>c.classList.toggle("on",c.dataset.v===x[k]))}
+$('[data-s="5"]').hidden=!woman(x);save();warn()});
+document.addEventListener("input",e=>{const t=e.target;
+if(t.id=="find"){find=t.value;list()}
+else if(t.dataset.h){h[t.dataset.h]=t.value;save()}
+else if(t.dataset.k){const x=h.members[m];x[t.dataset.k]=t.value;
+if(t.dataset.k=="q4_0"){x.q4_1=String(age(t.value));$('[data-k="q4_1"]').value=x.q4_1}
+save();warn()}});
+document.addEventListener("change",e=>{if(e.target.id=="flt"){flt=e.target.value;list()}
+if(e.target.id!="imp"||!e.target.files[0])return;
+e.target.files[0].text().then(async s=>{const d=JSON.parse(s);
+if(!Array.isArray(d.homes)||!d.homes.every(x=>x&&Array.isArray(x.members)))throw 0;
+if(!await ask(`Backup માં ${d.homes.length} ઘર છે. હાલનો data બદલાઈ જશે. ચાલુ રાખવું?`))return;
+db=d;norm();save();render()}).catch(()=>ask("આ સાચી backup ફાઇલ નથી.","info"))});
+start();
+</script></body></html>
