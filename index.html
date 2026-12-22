@@ -23,20 +23,25 @@ footer{text-align:center;font-size:13px;padding:0 16px 90px}
 .warn{background:#fff3d6;border:1px solid var(--o);border-radius:8px;padding:10px;font-size:14px}
 #bar{position:fixed;bottom:0;left:0;right:0;background:var(--c);border-top:1px solid var(--l);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
 #bar button{flex:1;max-width:210px}
-#print{display:none}
+#print{position:absolute;left:-9999px;top:0;width:198mm}
+.pg{width:198mm;background:#fff;color:#111;font-size:8.8pt;line-height:1.45;overflow-wrap:anywhere}
+.ph{background:var(--b);color:#fff;padding:6px 12px;border-radius:6px;display:flex;justify-content:space-between;border-bottom:4px solid var(--o)}.ph b{font-size:15pt}
+.hi{border:1px solid var(--l);border-radius:6px;padding:4px 8px;margin:5px 0}
+.note{border:1px solid var(--o);background:#fff3d6;padding:3px 8px;margin:4px 0;border-radius:4px;font-size:8pt}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:start}
+.sh{background:var(--b);color:#fff;font-weight:700;padding:2px 7px;margin-top:4px;border-radius:4px}
+.pq{border-bottom:1px solid var(--l);padding:3px 0}.pq .n{padding:0 4px;margin-right:3px;border-radius:3px;font-weight:700}
+u{text-decoration:none;border-bottom:1px solid #777;display:inline-block;min-width:45px;padding:0 3px}
+u.f{background:#fff0a8;border-bottom:1.5px solid #111;font-weight:700}
+.o{display:inline-block;white-space:nowrap;margin:1px 5px 1px 0;color:#444;padding:0 2px}
+.o.on{background:var(--b);color:#fff;font-weight:700;border-radius:3px;padding:0 4px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:7px}.sg div{border:1px solid #555;border-radius:4px;height:42px;padding:25px 6px 0}
 @media print{
 @page{size:A4;margin:6mm}
-body{background:#fff;color:#000}header,main,#bar,footer{display:none}#print{display:block}
+body{background:#fff}header,main,#bar,footer,.ov{display:none!important}
+#print{position:static}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pg{break-after:page;font-size:8.6pt;line-height:1.3}.pg:last-child{break-after:auto}
-.ph{background:var(--b);color:#fff;padding:5px 10px;border-radius:6px;display:flex;justify-content:space-between}.ph b{font-size:15pt}
-.note{border:1px solid var(--o);background:#fff3d6;padding:3px 8px;margin:4px 0;border-radius:4px}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sh{background:#dce7fa;color:var(--b);font-weight:700;padding:1px 6px;margin-top:3px}
-.pq{border-bottom:1px solid #ddd;padding:2px 0;break-inside:avoid}
-u{text-decoration:none;border-bottom:1px solid #555;display:inline-block;min-width:45px;padding:0 3px;font-weight:700}
-.o{white-space:nowrap;margin-right:6px;display:inline-block}
-.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}.sg div{border:1px solid #555;height:40px;padding:24px 6px 0}
+.pg{break-after:page;break-inside:avoid}.pg:last-child{break-after:auto}
 }
 </style></head><body>
 <header><b>વસ્તી ગણતરી 2027</b><div id="stat"></div><div>Developed by Ayush Patel</div></header>
@@ -133,9 +138,9 @@ const app=$("#app");let bar="";
 if(!h){
 app.innerHTML=(!ok&&!idbOk?`<p class="warn">⚠ Data save નહીં થાય. ફાઇલ Chrome માં ખોલો.</p>`:db.opens>1?`<p><small>✓ Data આ phone માં સચવાયેલો મળ્યો</small></p>`:`<p class="warn">પહેલી વાર: એક test ઘર બનાવો, Chrome પૂરું બંધ કરો અને ફાઇલ ફરી ખોલો. “Data સચવાયેલો મળ્યો” દેખાય પછી જ કામ શરૂ કરો.</p>`)+
 `<input id="find" placeholder="ઘર નંબર / નામ / સોસાયટી શોધો" value="${esc(find)}"><select id="flt" style="margin-top:8px">${[["","બધાં ઘર"],["bad","અધૂરાં ઘર"],["dup","ડબલ ઘર નંબર"],["empty","સભ્ય વગરનાં ઘર"]].map(([v,t])=>`<option value="${v}" ${flt===v?"selected":""}>${t}</option>`).join("")}</select><div id="list"></div>
-<details><summary>Print, Backup અને Excel</summary>
+<details><summary>PDF, Backup અને Excel</summary>
 <div class="row"><label class="g">ઘર નં. થી<input id="from" inputmode="numeric"></label><label class="g">સુધી<input id="to" inputmode="numeric"></label></div>
-<div class="row">${btn("pall","બધા / પસંદ ઘર Print (PDF)","p")}${btn("blank","કોરું ફોર્મ Print")}${btn("backup","Backup download")}${btn("csv","Excel (CSV)")}</div>
+<div class="row">${btn("pall","બધા / પસંદ ઘર PDF download","p")}${btn("blank","કોરું ફોર્મ PDF")}${btn("backup","Backup download")}${btn("csv","Excel (CSV)")}</div>
 <p><small>છેલ્લું backup: ${db.backedUp||"હજુ લીધું નથી"}</small></p><label>Backup પાછું લાવો<input type="file" id="imp" accept=".json"></label></details>
 <details><summary>કાઢેલો data (${db.trash.length})</summary>${db.trash.map((t,i)=>`<div class="card"><div>${t.home?`ઘર ${esc(t.home.no)}: ${esc(t.home.head)} (સભ્યો ${t.home.members.length})`:`સભ્ય: ${esc(t.member.q1_0||"નામ બાકી")} (ઘર ${esc(t.no)})`}</div><div class="row acts">${btn("restore","પાછું લાવો","",i)}${btn("purge","કાયમ કાઢો","d",i)}</div></div>`).join("")||"<p>કંઈ નથી.</p>"}</details>
 <details><summary>બધો data કાયમ કાઢો</summary><p class="warn">પહેલાં Backup લો. આ પછી data પાછો નહીં આવે.</p>${btn("wipe","બધો data કાઢો","d")}</details>`;
@@ -144,12 +149,12 @@ else if(m===null){
 app.innerHTML=`<div class="card">${HF.map(([k,l])=>`<label>${l}<input data-h="${k}" value="${esc(h[k])}"></label>`).join("")}</div>
 ${dup(h)?`<p class="warn">⚠ આ ઘર નંબર બીજા ઘરને પણ આપેલો છે.</p>`:""}<b>ઘરમાં કુલ સભ્યો: ${h.members.length}</b>
 ${h.members.map((x,i)=>{const p=problems(x);return`<div class="card"><div><b>${i+1}. ${esc(name(x,i))}</b><br><small>${esc([x.q2_0,x.q3_0,x.q4_1].filter(Boolean).join(", "))}<br>${p.length?"⚠ "+p.join(", "):"✓ મુખ્ય વિગત ભરેલી"}</small></div><div class="row acts">${btn("edit","ખોલો","p",i)}${i?btn("up","↑ ઉપર","",i):""}${btn("move","બીજા ઘરમાં","",i)}${btn("delm","કાઢો","d",i)}</div></div>`}).join("")}
-<div class="row">${btn("ph","આ ઘર Print (PDF)")}${btn("delh","ઘર કાઢો","d")}</div>`;
+<div class="row">${btn("ph","આ ઘર PDF download")}${btn("delh","ઘર કાઢો","d")}</div>`;
 bar=btn("home","← બધાં ઘર")+btn("addm","+ સભ્ય ઉમેરો","p")}
 else{
 const x=h.members[m];
 app.innerHTML=`<b>ઘર ${esc(h.no)}, સભ્ય ${m+1}</b><div id="warn"></div>`+S.map(([t,qs],s)=>`<details data-s="${s}" ${s?"":"open"} ${s==5&&!woman(x)?"hidden":""}><summary>${t}</summary>${qs.map(q=>field(q,x)).join("")}</details>`).join("")+
-`<div class="row">${btn("pm","આ સભ્ય Print")}${btn("delm","સભ્ય કાઢો","d")}</div>`;
+`<div class="row">${btn("pm","આ સભ્ય PDF")}${btn("delm","સભ્ય કાઢો","d")}</div>`;
 warn();bar=btn("back","✓ થઈ ગયું")+btn("addm","+ આગળનો સભ્ય","p")}
 $("#bar").innerHTML=bar}
 function list(){const f=find.toLowerCase(),test={bad,dup,empty:x=>!x.members.length}[flt];
@@ -165,15 +170,31 @@ if(f){for(const k of["q8_0","q9_0","q10_0","q10_1","q14_0"])if(f[k])x[k]=f[k]}el
 h.members.push(x);m=h.members.length-1;save();render();scrollTo(0,0)}
 // Print: same two-column layout as the paper form
 function page(home,x,i){
-const sec=s=>`<div class="sh">${S[s][0]}</div>`+S[s][1].map(([n,l,...parts])=>`<div class="pq"><b>${n}. ${l}:</b> `+parts.map((p,j)=>{const[type,pre,opts]=p.split("|"),v=(s==5&&x.q3_0&&!woman(x))?"":x[`q${n}_${j}`];
-if(type=="c"||type=="m")return(pre?pre+" ":"")+opts.split(",").map(o=>`<span class="o">${(type=="m"?(v||[]).includes(o):v===o)?"☑":"☐"} ${o}</span>`).join("");
-return`${pre} <u>${esc(type=="d"&&v?v.split("-").reverse().join("/"):v)}</u> `}).join(" ")+"</div>").join("");
+const sec=s=>`<div class="sh">${S[s][0]}</div>`+S[s][1].map(([n,l,...parts])=>`<div class="pq"><span class="n">${n}</span><b>${l}:</b> `+parts.map((p,j)=>{const[type,pre,opts]=p.split("|"),v=(s==5&&x.q3_0&&!woman(x))?"":x[`q${n}_${j}`];
+if(type=="c"||type=="m")return(pre?pre+" ":"")+opts.split(",").map(o=>{const on=type=="m"?(v||[]).includes(o):v===o;return`<span class="o ${on?"on":""}">${on?"☑":"☐"} ${o}</span>`}).join("");
+return`${pre} <u class="${v?"f":""}">${esc(type=="d"&&v?v.split("-").reverse().join("/"):v)}</u> `}).join(" ")+"</div>").join("");
 return`<div class="pg"><div class="ph"><div><b>વસ્તી ગણતરી 2027</b><br>સભ્યનું ફોર્મ (એક વ્યક્તિ – એક પાનું)</div><div>ઘર નંબર <b>${esc(home.no)}</b><br>સભ્ય ક્રમ <b>${i}</b></div></div>
-<div>${HF.slice(1).map(([k,l])=>`${l} <u>${esc(home[k])}</u>`).join(" ")} ઘરમાં કુલ સભ્યો <u>${home.members?home.members.length:""}</u></div>
+<div class="hi">${HF.slice(1).map(([k,l])=>`${l} <u class="${home[k]?"f":""}">${esc(home[k])}</u>`).join("  ")} ઘરમાં કુલ સભ્યો <u class="${home.members?"f":""}">${home.members?home.members.length:""}</u></div>
 <div class="note">✍ <b>કેવી રીતે ભરવું:</b> ઘરના દરેક સભ્ય (બાળકો-વડીલો પણ) માટે અલગ પાનું ભરો. પહેલું પાનું મુખ્ય માણસનું. સાચા જવાબ પર ✓ કરો. જે લાગુ ન પડે કે ખબર ન હોય તે ખાલી રાખો.</div>
 <div class="cols"><div>${[0,1,2].map(sec).join("")}</div><div>${[3,4,5,6].map(sec).join("")}</div></div>
 <div class="sg"><div>જવાબ આપનારની સહી / અંગૂઠો અને તારીખ</div><div>ગણતરી કરનારની સહી</div></div></div>`}
-function print_(html){if(!html)return ask("Print કરવા કોઈ સભ્ય નથી.","info");$("#print").innerHTML=html;setTimeout(()=>window.print(),300)}
+const CDN="https://cdnjs.cloudflare.com/ajax/libs/";
+const lib=src=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=CDN+src;e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
+let making=false;
+// Draw each form page as an image into a real PDF file (works without the print menu)
+async function print_(html){if(!html)return ask("કોઈ સભ્ય નથી.","info");if(making)return;making=true;
+const box=document.createElement("div");box.className="ov";box.innerHTML='<div class="card">PDF બને છે…</div>';document.body.append(box);
+try{if(!window.html2canvas)await lib("html2canvas/1.4.1/html2canvas.min.js");if(!window.jspdf)await lib("jspdf/2.5.1/jspdf.umd.min.js");
+const t=document.createElement("template");t.innerHTML=html;const pages=[...t.content.querySelectorAll(".pg")],size=40,max=282*96/25.4;let pdf;
+for(let i=0;i<pages.length;i++){box.firstChild.textContent=`PDF બને છે… ${i+1} / ${pages.length}`;
+const el=pages[i];$("#print").replaceChildren(el);let z=1;while(el.offsetHeight*z>max&&z>.4){z-=.03;el.style.width=(198/z)+"mm"}
+const c=await html2canvas(el,{scale:2,backgroundColor:"#ffffff",logging:false});
+if(i%size===0)pdf=new jspdf.jsPDF({unit:"mm",format:"a4",compress:true});else pdf.addPage();
+const w=Math.min(198,285*c.width/c.height);pdf.addImage(c.toDataURL("image/jpeg",.88),"JPEG",(210-w)/2,6,w,w*c.height/c.width);
+if(i%size===size-1||i===pages.length-1){pdf.save(`vasti-${today()}${pages.length>size?"-bhag"+(Math.floor(i/size)+1):""}.pdf`);await new Promise(r=>setTimeout(r,800))}}
+box.remove();ask("PDF બની ગઈ. Downloads ફોલ્ડરમાં જુઓ.","info")}
+catch(e){box.remove();ask("PDF ન બની. Internet ચાલુ કરીને link Chrome માં ખોલો અને ફરી પ્રયત્ન કરો.","info")}
+$("#print").innerHTML="";making=false}
 const homePages=x=>x.members.map((a,i)=>page(x,a,i+1)).join("");
 function download(n,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 const today=()=>new Date().toISOString().slice(0,10);
