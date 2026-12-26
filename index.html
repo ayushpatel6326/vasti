@@ -19,6 +19,8 @@ summary{font-weight:700;color:var(--b);cursor:pointer;min-height:32px}
 .chip{padding:8px 12px;border-color:var(--l);color:var(--t)}.chip.on{background:var(--b);color:#fff;border-color:var(--b)}
 .ov{position:fixed;inset:0;z-index:9;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.ov .card{width:100%;max-width:360px}
 .acts{margin-top:8px}.acts button{flex:1 1 40%}.card{overflow-wrap:anywhere}
+.q14{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-items:end}.q14>.n{display:none}.q14>b{grid-column:1/-1}.q14>label:nth-of-type(1){grid-column:1/-1}
+.row>label.g{min-width:130px}
 footer{text-align:center;font-size:13px;padding:0 16px 90px}
 .warn{background:#fff3d6;border:1px solid var(--o);border-radius:8px;padding:10px;font-size:14px}
 #bar{position:fixed;bottom:0;left:0;right:0;background:var(--c);border-top:1px solid var(--l);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
@@ -63,12 +65,12 @@ const S=[
 [8,"નાગરિક","c||ભારતીય,બીજો દેશ","t|દેશ"],
 [9,"ધર્મ","c||હિન્દુ,મુસ્લિમ,ખ્રિસ્તી,શીખ,બૌદ્ધ,જૈન,બીજો","t|બીજો ધર્મ"],
 [10,"જ્ઞાતિ","c||SC,ST,બીજી જ્ઞાતિ,કહેવી નથી,જ્ઞાતિ નથી","t|જ્ઞાતિનું નામ"]]],
-["2. મા-બાપ",[11,12].map(n=>[n,n==11?"પિતા":"માતા","c||આ ઘરમાં છે,ઘરમાં નથી","n|ક્રમ","t|નહીં તો: નામ","t|જન્મ તારીખ/વર્ષ","t|જન્મ ગામ/જિલ્લો","t|ધર્મ"])],
+["2. મા-બાપ",[11,12].map(n=>[n,n==11?"પિતા":"માતા","c||આ ઘરમાં છે,ઘરમાં નથી","n|ક્રમ","t|નહીં તો: નામ","y|જન્મ તારીખ/વર્ષ","g|જન્મ સ્થળ","r|ધર્મ"])],
 ["3. તબિયત, ભાષા, ભણતર",[
 [13,"દિવ્યાંગતા","c||ના,હા","m||જોવામાં,સાંભળવામાં,બોલવામાં,હલનચલનમાં,મંદ બુદ્ધિ,માનસિક,બીજી","t|વિગત"],
-[14,"માતૃભાષા","t|માતૃભાષા","t|બીજી ભાષા 1)","t|2)"],
+[14,"માતૃભાષા","t|માતૃભાષા","t|બીજી ભાષા 1","t|બીજી ભાષા 2"],
 [15,"વાંચતાં-લખતાં આવડે?","c||હા,ના","c|મોબાઇલ/ઇન્ટરનેટ વાપરતાં આવડે?|હા,ના"],
-[16,"હાલ ભણે છે?","c||હા,ના પહેલાં ભણતા,ક્યારેય ભણ્યા નથી","c|હા તો:|શાળા,કોલેજ,ITI/બીજી"],
+[16,"હાલ ભણે છે?","c||હા,ના પહેલાં ભણતા,ક્યારેય ભણ્યા નથી","c|હા તો:|શાળા,કોલેજ,ITI/બીજી","t|બીજું (જાતે લખો)"],
 [17,"ક્યાં સુધી ભણ્યા?","c||આંગણવાડી,ધોરણ,ITI/ડિપ્લોમા,સ્નાતક,અનુસ્નાતક,PhD","n|ધોરણ","c|ધો. 11 પછી વિષય:|આર્ટ્સ,કોમર્સ,સાયન્સ,બીજો","t|બીજો વિષય"]]],
 ["4. કામ-ધંધો",[
 [18,"છેલ્લા 1 વર્ષમાં કામ","c||6 મહિના કે વધુ,3-6 મહિના,3 મહિનાથી ઓછું,કામ નથી કર્યું"],
@@ -95,6 +97,10 @@ const S=[
 ...[[36,"મોબાઇલ"],[37,"આધાર"],[38,"ચૂંટણી કાર્ડ"],[39,"પાસપોર્ટ"]].map(a=>[...a,"c||હા,ના","t|નંબર"]),
 [40,"ડ્રાઇવિંગ લાઇસન્સ","c||હા,ના"]]]];
 const HF=[["no","ઘર નંબર"],["village","ગામ/શહેર"],["ward","વોર્ડ"],["house","મકાન નં."],["society","સોસાયટી/શેરી"],["head","ઘરના મુખ્ય માણસનું નામ"]];
+const USES=["રહેઠાણ","સંસ્થાકીય","બિન-રહેઠાણ","ખાલી","તાળું","તોડી પાડેલ","અન્ય"];
+const REL=["હિન્દુ","મુસ્લિમ","ખ્રિસ્તી","શીખ","બૌદ્ધ","જૈન"];
+const opt=(list,v,first)=>`<option value="">${first}</option>`+list.map(o=>`<option ${String(v)===String(o)?"selected":""}>${o}</option>`).join("");
+const useText=x=>x.use==="અન્ય"?x.useOther||"અન્ય":x.use||"";
 const KEY="vasti2027",$=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let db={homes:[]},ok=true,h=null,m=null,find="";
@@ -137,7 +143,7 @@ $("#stat").textContent=`ઘર: ${db.homes.length} | સભ્યો: ${all.leng
 const app=$("#app");let bar="";
 if(!h){
 app.innerHTML=(!ok&&!idbOk?`<p class="warn">⚠ Data save નહીં થાય. ફાઇલ Chrome માં ખોલો.</p>`:db.opens>1?`<p><small>✓ Data આ phone માં સચવાયેલો મળ્યો</small></p>`:`<p class="warn">પહેલી વાર: એક test ઘર બનાવો, Chrome પૂરું બંધ કરો અને ફાઇલ ફરી ખોલો. “Data સચવાયેલો મળ્યો” દેખાય પછી જ કામ શરૂ કરો.</p>`)+
-`<input id="find" placeholder="ઘર નંબર / નામ / સોસાયટી શોધો" value="${esc(find)}"><select id="flt" style="margin-top:8px">${[["","બધાં ઘર"],["bad","અધૂરાં ઘર"],["dup","ડબલ ઘર નંબર"],["empty","સભ્ય વગરનાં ઘર"]].map(([v,t])=>`<option value="${v}" ${flt===v?"selected":""}>${t}</option>`).join("")}</select><div id="list"></div>
+`<input id="find" placeholder="ઘર નંબર / નામ / સોસાયટી શોધો" value="${esc(find)}"><select id="flt" style="margin-top:8px">${[["","બધાં ઘર"],["bad","અધૂરાં ઘર"],["dup","ડબલ ઘર નંબર"],["empty","સભ્ય વગરનાં ઘર"],...USES.map(u=>["u:"+u,"ઉપયોગ: "+u])].map(([v,t])=>`<option value="${v}" ${flt===v?"selected":""}>${t}</option>`).join("")}</select><div id="list"></div>
 <details><summary>PDF, Backup અને Excel</summary>
 <div class="row"><label class="g">ઘર નં. થી<input id="from" inputmode="numeric"></label><label class="g">સુધી<input id="to" inputmode="numeric"></label></div>
 <div class="row">${btn("pall","બધા / પસંદ ઘર PDF download","p")}${btn("blank","કોરું ફોર્મ PDF")}${btn("backup","Backup download")}${btn("csv","Excel (CSV)")}</div>
@@ -146,7 +152,7 @@ app.innerHTML=(!ok&&!idbOk?`<p class="warn">⚠ Data save નહીં થાય
 <details><summary>બધો data કાયમ કાઢો</summary><p class="warn">પહેલાં Backup લો. આ પછી data પાછો નહીં આવે.</p>${btn("wipe","બધો data કાઢો","d")}</details>`;
 list();bar=btn("addh","+ નવું ઘર","p")}
 else if(m===null){
-app.innerHTML=`<div class="card">${HF.map(([k,l])=>`<label>${l}<input data-h="${k}" value="${esc(h[k])}"></label>`).join("")}</div>
+app.innerHTML=`<div class="card">${HF.map(([k,l])=>`<label>${l}<input data-h="${k}" value="${esc(h[k])}"></label>`).join("")}<label>ઘરનો ઉપયોગ<select data-h="use">${opt(USES,h.use,"પસંદ કરો")}</select></label><label>અન્ય / નોંધ (જાતે લખો)<input data-h="useOther" value="${esc(h.useOther)}"></label></div>
 ${dup(h)?`<p class="warn">⚠ આ ઘર નંબર બીજા ઘરને પણ આપેલો છે.</p>`:""}<b>ઘરમાં કુલ સભ્યો: ${h.members.length}</b>
 ${h.members.map((x,i)=>{const p=problems(x);return`<div class="card"><div><b>${i+1}. ${esc(name(x,i))}</b><br><small>${esc([x.q2_0,x.q3_0,x.q4_1].filter(Boolean).join(", "))}<br>${p.length?"⚠ "+p.join(", "):"✓ મુખ્ય વિગત ભરેલી"}</small></div><div class="row acts">${btn("edit","ખોલો","p",i)}${i?btn("up","↑ ઉપર","",i):""}${btn("move","બીજા ઘરમાં","",i)}${btn("delm","કાઢો","d",i)}</div></div>`}).join("")}
 <div class="row">${btn("ph","આ ઘર PDF download")}${btn("delh","ઘર કાઢો","d")}</div>`;
@@ -157,12 +163,15 @@ app.innerHTML=`<b>ઘર ${esc(h.no)}, સભ્ય ${m+1}</b><div id="warn"></d
 `<div class="row">${btn("pm","આ સભ્ય PDF")}${btn("delm","સભ્ય કાઢો","d")}</div>`;
 warn();bar=btn("back","✓ થઈ ગયું")+btn("addm","+ આગળનો સભ્ય","p")}
 $("#bar").innerHTML=bar}
-function list(){const f=find.toLowerCase(),test={bad,dup,empty:x=>!x.members.length}[flt];
-$("#list").innerHTML=db.homes.map((x,i)=>[x,i]).filter(([x])=>(!test||test(x))&&(!f||[x.no,x.head,x.society,x.house,...x.members.map(a=>a.q1_0)].join(" ").toLowerCase().includes(f)))
+function list(){const f=find.toLowerCase(),test=flt.startsWith("u:")?x=>x.use===flt.slice(2):{bad,dup,empty:x=>!x.members.length}[flt];
+$("#list").innerHTML=db.homes.map((x,i)=>[x,i]).filter(([x])=>(!test||test(x))&&(!f||[x.no,x.head,x.society,x.house,useText(x),...x.members.map(a=>a.q1_0)].join(" ").toLowerCase().includes(f)))
 .sort((a,b)=>String(a[0].no).localeCompare(String(b[0].no),undefined,{numeric:true}))
-.map(([x,i])=>`<div class="card"><b>ઘર ${esc(x.no)}: ${esc(x.head||"નામ બાકી")}</b><br><small>${x.society?esc(x.society)+" | ":""}સભ્યો ${x.members.length} | ${bad(x)?"⚠ અધૂરું":"✓ મુખ્ય વિગત ભરેલી"}${dup(x)?" | ⚠ ડબલ નંબર":""}</small><div class="row">${btn("open","ખોલો","p g",i)}${btn("delh","કાઢો","d",i)}</div></div>`).join("")||`<p>${f||flt?"કોઈ ઘર મળ્યું નથી.":"નીચે “+ નવું ઘર” દબાવીને શરૂ કરો."}</p>`}
-function field([n,l,...parts],x){return`<div class="q"><span class="n">${n}</span><b>${l}</b>`+parts.map((p,j)=>{const[type,pre,opts]=p.split("|"),k=`q${n}_${j}`,v=x[k];
+.map(([x,i])=>`<div class="card"><b>ઘર ${esc(x.no)}: ${esc(x.head||"નામ બાકી")}</b><br><small>${x.society?esc(x.society)+" | ":""}${x.use?esc(useText(x))+" | ":""}સભ્યો ${x.members.length} | ${bad(x)?"⚠ અધૂરું":"✓ મુખ્ય વિગત ભરેલી"}${dup(x)?" | ⚠ ડબલ નંબર":""}</small><div class="row">${btn("open","ખોલો","p g",i)}${btn("delh","કાઢો","d",i)}</div></div>`).join("")||`<p>${f||flt?"કોઈ ઘર મળ્યું નથી.":"નીચે “+ નવું ઘર” દબાવીને શરૂ કરો."}</p>`}
+function field([n,l,...parts],x){return`<div class="q q${n}"><span class="n">${n}</span><b>${n==14?n+". ":""}${l}</b>`+parts.map((p,j)=>{const[type,pre,opts]=p.split("|"),k=`q${n}_${j}`,v=x[k];
 if(type=="c"||type=="m")return`${pre?`<label>${pre}</label>`:""}<div class="row" style="margin-top:6px">${opts.split(",").map(o=>`<button type="button" class="chip ${(type=="m"?(v||[]).includes(o):v===o)?"on":""}" data-k="${k}" data-v="${o}" data-m="${type=="m"?1:""}">${o}</button>`).join("")}</div>`;
+if(type=="y")return`<label>${pre} (લખો અથવા નીચેથી પસંદ કરો)<input data-k="${k}" value="${esc(v)}"></label><div class="row"><label class="g">તારીખ<input type="date" data-pick="${k}"></label><label class="g">વર્ષ<select data-pick="${k}">${opt(Array.from({length:128},(_,i)=>2027-i),v,"પસંદ કરો")}</select></label></div>`;
+if(type=="g")return[["","ગામ / શહેર"],["t","તાલુકો"],["d","જિલ્લો"]].map(([e,t])=>`<label>જન્મ ${t}<input data-k="${k+e}" value="${esc(x[k+e])}"></label>`).join("");
+if(type=="r")return`<label>${pre}<select data-pick="${k}">${opt(REL,v,"પસંદ કરો")}</select></label><label>અથવા જાતે લખો<input data-k="${k}" value="${esc(v)}"></label>`;
 return`<label>${pre}<input data-k="${k}" type="${type=="d"?"date":"text"}" ${type=="n"?'inputmode="decimal"':""} value="${esc(v)}"></label>`}).join("")+"</div>"}
 function warn(){const p=problems(h.members[m]);$("#warn").innerHTML=p.length?`<p class="warn">⚠ ${p.join(", ")}</p>`:""}
 function addMember(){const f=h.members[0],x={};
@@ -172,9 +181,10 @@ h.members.push(x);m=h.members.length-1;save();render();scrollTo(0,0)}
 function page(home,x,i){
 const sec=s=>`<div class="sh">${S[s][0]}</div>`+S[s][1].map(([n,l,...parts])=>`<div class="pq"><span class="n">${n}</span><b>${l}:</b> `+parts.map((p,j)=>{const[type,pre,opts]=p.split("|"),v=(s==5&&x.q3_0&&!woman(x))?"":x[`q${n}_${j}`];
 if(type=="c"||type=="m")return(pre?pre+" ":"")+opts.split(",").map(o=>{const on=type=="m"?(v||[]).includes(o):v===o;return`<span class="o ${on?"on":""}">${on?"☑":"☐"} ${o}</span>`}).join("");
+if(type=="g")return[["","ગામ"],["t","તાલુકો"],["d","જિલ્લો"]].map(([e,t])=>{const g=x[`q${n}_${j}${e}`];return`${t} <u class="${g?"f":""}">${esc(g)}</u>`}).join(" ");
 return`${pre} <u class="${v?"f":""}">${esc(type=="d"&&v?v.split("-").reverse().join("/"):v)}</u> `}).join(" ")+"</div>").join("");
 return`<div class="pg"><div class="ph"><div><b>વસ્તી ગણતરી 2027</b><br>સભ્યનું ફોર્મ (એક વ્યક્તિ – એક પાનું)</div><div>ઘર નંબર <b>${esc(home.no)}</b><br>સભ્ય ક્રમ <b>${i}</b></div></div>
-<div class="hi">${HF.slice(1).map(([k,l])=>`${l} <u class="${home[k]?"f":""}">${esc(home[k])}</u>`).join("  ")} ઘરમાં કુલ સભ્યો <u class="${home.members?"f":""}">${home.members?home.members.length:""}</u></div>
+<div class="hi">${HF.slice(1).map(([k,l])=>`${l} <u class="${home[k]?"f":""}">${esc(home[k])}</u>`).join("  ")} ઘરનો ઉપયોગ <u class="${home.use?"f":""}">${esc(useText(home))}</u> ઘરમાં કુલ સભ્યો <u class="${home.members?"f":""}">${home.members?home.members.length:""}</u></div>
 <div class="note">✍ <b>કેવી રીતે ભરવું:</b> ઘરના દરેક સભ્ય (બાળકો-વડીલો પણ) માટે અલગ પાનું ભરો. પહેલું પાનું મુખ્ય માણસનું. સાચા જવાબ પર ✓ કરો. જે લાગુ ન પડે કે ખબર ન હોય તે ખાલી રાખો.</div>
 <div class="cols"><div>${[0,1,2].map(sec).join("")}</div><div>${[3,4,5,6].map(sec).join("")}</div></div>
 <div class="sg"><div>જવાબ આપનારની સહી / અંગૂઠો અને તારીખ</div><div>ગણતરી કરનારની સહી</div></div></div>`}
@@ -198,10 +208,10 @@ $("#print").innerHTML="";making=false}
 const homePages=x=>x.members.map((a,i)=>page(x,a,i+1)).join("");
 function download(n,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 const today=()=>new Date().toISOString().slice(0,10);
-function csv(){const cols=[];S.forEach(([,qs])=>qs.forEach(([n,l,...p])=>p.forEach((s,j)=>cols.push([`q${n}_${j}`,`${n}. ${l} ${s.split("|")[1]}`]))));
+function csv(){const cols=[];S.forEach(([,qs])=>qs.forEach(([n,l,...p])=>p.forEach((s,j)=>{const[t,pre]=s.split("|"),k=`q${n}_${j}`;if(t=="g")[["","ગામ"],["t","તાલુકો"],["d","જિલ્લો"]].forEach(([e,w])=>cols.push([k+e,`${n}. ${l} જન્મ ${w}`]));else cols.push([k,`${n}. ${l} ${pre}`])})));
 const cell=v=>{v=String(Array.isArray(v)?v.join("; "):v??"");if(/^[=+\-@]/.test(v)||/^\d{11,}$/.test(v))v="'"+v;return`"${v.replace(/"/g,'""')}"`};
-const rows=[[...HF.map(a=>a[1]),"સભ્ય ક્રમ",...cols.map(a=>a[1])]];
-db.homes.forEach(x=>x.members.forEach((a,i)=>rows.push([...HF.map(f=>x[f[0]]),i+1,...cols.map(c=>a[c[0]])])));
+const rows=[[...HF.map(a=>a[1]),"ઘરનો ઉપયોગ","સભ્ય ક્રમ",...cols.map(a=>a[1])]];
+db.homes.forEach(x=>x.members.forEach((a,i)=>rows.push([...HF.map(f=>x[f[0]]),useText(x),i+1,...cols.map(c=>a[c[0]])])));
 download(`vasti-${today()}.csv`,"\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n"),"text/csv")}
 const A={
 addh(){const last=db.homes.at(-1),no=Math.max(0,...db.homes.map(x=>parseInt(x.no)||0))+1;
@@ -232,6 +242,7 @@ if(t.dataset.m){const s=new Set(x[k]);s.has(v)?s.delete(v):s.add(v);x[k]=[...s];
 else{x[k]=x[k]===v?"":v;[...t.parentNode.children].forEach(c=>c.classList.toggle("on",c.dataset.v===x[k]))}
 $('[data-s="5"]').hidden=!woman(x);save();warn()});
 document.addEventListener("input",e=>{const t=e.target;
+if(t.dataset.pick){if(!t.value)return;const i=$(`input[data-k="${t.dataset.pick}"]`);i.value=t.type=="date"?t.value.split("-").reverse().join("/"):t.value;i.dispatchEvent(new Event("input",{bubbles:true}));return}
 if(t.id=="find"){find=t.value;list()}
 else if(t.dataset.h){h[t.dataset.h]=t.value;save()}
 else if(t.dataset.k){const x=h.members[m];x[t.dataset.k]=t.value;
